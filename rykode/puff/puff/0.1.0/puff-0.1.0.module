@@ -1,0 +1,134 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "rykode.puff",
+    "module": "puff",
+    "version": "0.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2026.11.01"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "androidx.compose.foundation",
+          "module": "foundation"
+        },
+        {
+          "group": "androidx.compose.ui",
+          "module": "ui"
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "puff-0.1.0.aar",
+          "url": "puff-0.1.0.aar",
+          "size": 220726,
+          "sha512": "b9501df9c703e35c21e03f18a786ee42756fe9a39191025107b63a593946d07866f1b04403974a5755a25a585c50dc0988c20aa08bcd2c0ce3522ecde8352ea6",
+          "sha256": "60265c8c19df48f160846abbb40fa92c3376c0365374efa7843caa0c7c11c92f",
+          "sha1": "d440004065a9951c285457eef7394c959e4e06cc",
+          "md5": "1f246f0ac8acb95ee87a136644630216"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2026.11.01"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "androidx.compose.foundation",
+          "module": "foundation"
+        },
+        {
+          "group": "androidx.compose.ui",
+          "module": "ui"
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "puff-0.1.0.aar",
+          "url": "puff-0.1.0.aar",
+          "size": 220726,
+          "sha512": "b9501df9c703e35c21e03f18a786ee42756fe9a39191025107b63a593946d07866f1b04403974a5755a25a585c50dc0988c20aa08bcd2c0ce3522ecde8352ea6",
+          "sha256": "60265c8c19df48f160846abbb40fa92c3376c0365374efa7843caa0c7c11c92f",
+          "sha1": "d440004065a9951c285457eef7394c959e4e06cc",
+          "md5": "1f246f0ac8acb95ee87a136644630216"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "puff-0.1.0-sources.jar",
+          "url": "puff-0.1.0-sources.jar",
+          "size": 21582,
+          "sha512": "7b9996ff4eaf9a91b0dcf145959fecd1a72c5d0d8658d75fb224f3a3c63f5205bbe7c6a776359ab2468b602c4d22cd13fb4079848942c1dc94940e6154521031",
+          "sha256": "fbeebdeaa4991820b1cd829798a95f7ec09cfd5d24473ce70e608ffacad12132",
+          "sha1": "fa29b9fc2ba810de73b0c51669a7be703600bd04",
+          "md5": "78ab11e001ddd14b388b65e07d98712c"
+        }
+      ]
+    }
+  ]
+}
