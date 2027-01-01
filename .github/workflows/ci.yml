@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :puff:testDebugUnitTest :puff:lintRelease :demo:assembleDebug --stacktrace
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The tag is on main and matches the version
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::gradle.properties says $version, the tag says $GITHUB_REF_NAME"; exit 1; }
+          awk -v v="## ${GITHUB_REF_NAME#v}" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          [ -s "$RUNNER_TEMP/notes.md" ] || { echo "::error::CHANGELOG.md has nothing for $GITHUB_REF_NAME"; exit 1; }
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Get the versions released before
+        run: |
+          if git ls-remote --exit-code origin refs/heads/maven; then
+            git worktree add "$RUNNER_TEMP/maven" origin/maven
+          else
+            git worktree add --detach "$RUNNER_TEMP/maven"
+            git -C "$RUNNER_TEMP/maven" checkout --orphan maven
+            git -C "$RUNNER_TEMP/maven" rm -rfq .
+          fi
+          version=${GITHUB_REF_NAME#v}
+          [ ! -e "$RUNNER_TEMP/maven/rykode/puff/puff/$version" ] || { echo "::error::$version is already released"; exit 1; }
+          mkdir -p puff/build/maven
+          cp -r "$RUNNER_TEMP/maven/." puff/build/maven/
+          rm -f puff/build/maven/.git
+      - run: ./gradlew :puff:publishReleasePublicationToBranchRepository --stacktrace
+      - name: Put this one beside them
+        run: |
+          cp -r puff/build/maven/. "$RUNNER_TEMP/maven/"
+          cd "$RUNNER_TEMP/maven"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "$GITHUB_REF_NAME"
+          git push origin HEAD:refs/heads/maven
+      - name: Make the release from the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
