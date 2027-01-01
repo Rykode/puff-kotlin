@@ -23,7 +23,7 @@ dependencyResolutionManagement {
 In the app's `build.gradle.kts`:
 
 ```kotlin
-implementation("rykode.puff:puff:0.1.0")
+implementation("rykode.puff:puff:0.2.0")
 ```
 
 It needs Android 7 (API 24) or later, and `compileSdk` 37.1, which its version of Compose asks for.
