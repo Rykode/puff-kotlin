@@ -1,7 +1,11 @@
 package rykode.puff
 
 import android.content.Context
+import android.graphics.Insets
 import android.provider.Settings
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowManager
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -15,8 +19,10 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
@@ -38,6 +45,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -235,6 +244,33 @@ class MotionTest {
         rule.waitForIdle()
         gone("hello")
     }
+
+    @Test
+    fun aDialogRisesAboveTheKeyboard() {
+        var view: View? = null
+        rule.setContent { PuffMotion { PuffDialog(true, {}) { view = LocalView.current; Box(Modifier.size(100.dp).testTag("box")) } } }
+        val before = top("box")
+        rule.runOnUiThread {
+            val keyboard = WindowInsets.Builder().setInsets(WindowInsets.Type.ime(), Insets.of(0, 0, 0, 300)).setVisible(WindowInsets.Type.ime(), true).build()
+            view!!.rootView.dispatchApplyWindowInsets(keyboard)
+        }
+        assertEquals(before - 150, top("box"), 1f)
+    }
+
+    @Test
+    fun aDialogCanKeepOutOfScreenshots() {
+        fun secure(policy: SecureFlagPolicy): Boolean {
+            val window = mutableStateOf<android.view.Window?>(null)
+            shown = { PuffDialog(true, {}, securePolicy = policy) { window.value = (LocalView.current.parent as DialogWindowProvider).window; Box(Modifier.size(100.dp)) } }
+            rule.waitForIdle()
+            return window.value!!.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+        }
+        rule.setContent { PuffMotion { key(shown) { shown() } } }
+        assertEquals(false, secure(SecureFlagPolicy.Inherit))
+        assertEquals(true, secure(SecureFlagPolicy.SecureOn))
+    }
+
+    private var shown by mutableStateOf<@Composable () -> Unit>({})
 
     @Test
     fun aMenuUnderItsButtonComesAndGoes() {

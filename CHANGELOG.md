@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- `PuffDialog` keeps clear of the keyboard and the system bars.
+- `PuffDialog` takes a `securePolicy`, to keep what it shows out of screenshots.
+
 ## 0.1.0
 
 The first version, with the numbers of Puff for Flutter 0.1.0.

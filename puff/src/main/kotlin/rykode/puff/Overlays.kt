@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +34,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.window.SecureFlagPolicy
 
 /** True from when something opens until it has left. */
 @Composable
@@ -80,7 +82,7 @@ internal class UnderOrAbove(private val gap: Int) : PopupPositionProvider {
 
 /**
  * A dialog: the dimming, the box and its parts on one clock. The box is [content]'s; Puff only moves
- * it. Its parts go in [PuffCascadeItem].
+ * it. Its parts go in [PuffCascadeItem]. It keeps clear of the keyboard and the system bars.
  */
 @Composable
 fun PuffDialog(
@@ -89,12 +91,14 @@ fun PuffDialog(
     scrim: Color = Color(0xB3000000),
     dismissOnClickOutside: Boolean = true,
     padding: Dp = 16.dp,
+    /** Whether it may be seen in screenshots and recordings. */
+    securePolicy: SecureFlagPolicy = SecureFlagPolicy.Inherit,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val (up, left) = staysUp(open)
     if (!up) return
     val dismiss by rememberUpdatedState(onDismissRequest)
-    Dialog({ if (open) dismiss() }, DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog({ if (open) dismiss() }, DialogProperties(dismissOnClickOutside = false, securePolicy = securePolicy, usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         // Android's own dimming and window animation would play on top of Puff's.
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect {
@@ -105,7 +109,7 @@ fun PuffDialog(
             Box(
                 Modifier.fillMaxSize().background(scrim).pointerInput(dismissOnClickOutside) { detectTapGestures { if (dismissOnClickOutside) dismiss() } },
             )
-            Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
+            Box(Modifier.fillMaxSize().safeDrawingPadding().padding(padding), Alignment.Center) {
                 val clock = LocalPuffPresence.current?.clock
                 // Swallows a tap between its parts, which would close it.
                 Box(Modifier.puffPose { clock?.let(PuffPresenceSpecs.modalPanel::poseAt) ?: PuffPose.Identity }.pointerInput(Unit) { detectTapGestures {} }, content = content)
