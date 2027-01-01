@@ -23,7 +23,7 @@ dependencyResolutionManagement {
 In the app's `build.gradle.kts`:
 
 ```kotlin
-implementation("rykode.puff:puff:0.2.0")
+implementation("rykode.puff:puff:0.3.0")
 ```
 
 It needs Android 7 (API 24) or later, and `compileSdk` 37.1, which its version of Compose asks for.
@@ -42,7 +42,7 @@ setContent { PuffMotion(prefs) { App() } }
 
 | To move | Use |
 | --- | --- |
-| A button under a press | `Modifier.puffClickable`, or `puffPress` with your own click |
+| A button under a press | `Modifier.puffClickable`, or `puffPress` and `puffFocus` with your own click |
 | Cards and rows as a page opens or scrolls | `PuffRevealScope` round the page, `Modifier.puffReveal` on each |
 | A menu | `PuffPopover` |
 | A dialog | `PuffDialog` |
@@ -95,7 +95,7 @@ PUFF_NUMBERS=../PuffKotlin/puff/src/test/resources/puff-numbers.json flutter tes
 
 1. Raise `version` in `gradle.properties` and say what changed in `CHANGELOG.md`.
 2. Merge to `main` and wait for the checks.
-3. Tag that commit: `git tag v0.2.0 && git push origin v0.2.0`. The library goes to the `maven` branch and the release is made from the changelog.
+3. Tag that commit: `git tag v0.3.0 && git push origin v0.3.0`. The library goes to the `maven` branch and the release is made from the changelog.
 4. Raise the version in each app.
 
 A released version never changes. A mistake gets a new version.

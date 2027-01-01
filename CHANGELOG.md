@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- `puffClickable` shows where the keyboard is, and a pointer, with a light tint. It showed nothing before.
+- `puffFocus` gives the same tint to a click of your own.
+
 ## 0.2.0
 
 - `PuffDialog` keeps clear of the keyboard and the system bars.
