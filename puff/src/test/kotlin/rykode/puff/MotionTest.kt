@@ -7,6 +7,8 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
@@ -31,11 +33,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -55,6 +60,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w400dp-h800dp")
@@ -128,6 +134,25 @@ class MotionTest {
         change { open = false }
         frames(3)
         gone("toast")
+    }
+
+    /** The colour of the middle of [tag]. */
+    private fun colour(tag: String) = rule.onNodeWithTag(tag).captureToImage().toPixelMap().let { it[it.width / 2, it.height / 2] }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun theKeyboardShowsWhereItIs() {
+        val source = MutableInteractionSource()
+        val focus = FocusInteraction.Focus()
+        rule.setContent { PuffMotion { Box(Modifier.size(50.dp).testTag("button").puffClickable(rippleColor = Color.Black, interactionSource = source) {}.background(Color.White)) } }
+        rule.waitForIdle()
+        assertEquals(Color.White, colour("button"))
+        change { source.tryEmit(focus) }
+        rule.waitForIdle()
+        assertEquals(0.9f, colour("button").red, 0.01f)
+        change { source.tryEmit(FocusInteraction.Unfocus(focus)) }
+        rule.waitForIdle()
+        assertEquals(Color.White, colour("button"))
     }
 
     @Test

@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,6 +24,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
@@ -43,6 +46,8 @@ object PuffPressTiming {
     const val RIPPLE = 0.6f
     val rippleEase = gsapEase("power2.out")
     const val RIPPLE_ALPHA = 0.18f
+    const val FOCUS_ALPHA = 0.1f
+    const val HOVER_ALPHA = 0.08f
     const val RIPPLE_MIN_WIDTH = 18f
     const val RIPPLE_MIN_HEIGHT = 14f
 
@@ -50,7 +55,7 @@ object PuffPressTiming {
     fun rippleRadius(width: Float, height: Float) = hypot(width, height)
 }
 
-/** Clickable, with Puff's press and no indication of Android's own. */
+/** Clickable, with Puff's press in place of Android's own indication. */
 @Composable
 fun Modifier.puffClickable(
     shape: Shape = RectangleShape,
@@ -62,7 +67,20 @@ fun Modifier.puffClickable(
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     onClick: () -> Unit,
 ): Modifier = puffPress(interactionSource, shape, rippleColor, ripple)
+    .puffFocus(interactionSource, shape, rippleColor)
     .clickable(interactionSource, indication = null, enabled = enabled, onClickLabel = onClickLabel, role = role, onClick = onClick)
+
+/** A tint while the keyboard is on it or a pointer over it, for a click of your own that has no indication. Material's buttons have theirs. */
+@Composable
+fun Modifier.puffFocus(source: InteractionSource, shape: Shape = RectangleShape, color: Color = Color.Gray): Modifier {
+    val focused by source.collectIsFocusedAsState()
+    val hovered by source.collectIsHoveredAsState()
+    val alpha = if (focused) PuffPressTiming.FOCUS_ALPHA else if (hovered) PuffPressTiming.HOVER_ALPHA else return this
+    return drawWithContent {
+        drawContent()
+        drawOutline(shape.createOutline(size, layoutDirection, this), color.copy(alpha = color.alpha * alpha))
+    }
+}
 
 /** What a press does: down, back past its size, and a ripple from the finger. A scroll lets go of it. */
 @Composable
