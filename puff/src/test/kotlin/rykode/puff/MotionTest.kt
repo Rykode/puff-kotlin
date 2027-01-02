@@ -32,13 +32,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
@@ -153,6 +159,22 @@ class MotionTest {
         change { source.tryEmit(FocusInteraction.Unfocus(focus)) }
         rule.waitForIdle()
         assertEquals(Color.White, colour("button"))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun realFocusStaysAndShows() {
+        val ask = FocusRequester()
+        lateinit var keys: InputModeManager
+        rule.setContent {
+            keys = LocalInputModeManager.current
+            PuffMotion { Box(Modifier.size(50.dp).testTag("button").focusRequester(ask).puffClickable(rippleColor = Color.Black) {}.background(Color.White)) }
+        }
+        rule.runOnIdle { assertTrue(keys.requestInputMode(InputMode.Keyboard)) }
+        rule.runOnIdle { ask.requestFocus() }
+        frames(5)
+        rule.onNodeWithTag("button").assertIsFocused()
+        assertEquals(0.9f, colour("button").red, 0.01f)
     }
 
     @Test
